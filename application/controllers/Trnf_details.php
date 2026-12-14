@@ -48,17 +48,14 @@ class Trnf_details extends CI_Controller{
 				$this->load->view('templates/footer');	
 			
 			//submitted to add but invalid
-			elseif(isset($_POST['add']) and (!is_object(json_decode($_POST['item'])) or ''==$_POST['quantity'] or empty($_POST['quantity']))):
-					//nothing is submitted to add untill now
-					if(!isset($this->session->send_details) or empty($this->session->send_details)):
-					unset ($_POST);
-					redirect(site_url('Trnf_details/send'));
-					else:
-					$data['invent']=$this->session->invent;
+			elseif(isset($_POST['add']) and (!is_object(json_decode($_POST['item'])) or ''==$_POST['quantity'] or empty($_POST['quantity']) or json_decode($_POST['item'])->clbal<$_POST['quantity'])):
+					$data['invent'] = $this->session->invent;	
+					$data['error']="NOT recorded. Invalid data OR trying to transfer more than cl bal ";
 					$this->load->view('templates/header');
+					$this->load->view('templates/error_template',$data);	
 					$this->load->view('trnf_details/add_details',$data);
 					$this->load->view('templates/footer');	
-					endif;
+					
 				
 			//submitted to add and is valid
 			elseif(isset($_POST['add']) and is_object(json_decode($_POST['item'])) and ''!=$_POST['quantity'] and !empty($_POST['quantity'])):
